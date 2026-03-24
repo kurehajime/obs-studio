@@ -317,7 +317,7 @@ public:
 	inline bool isClosePromptOpen() { return isClosePromptOpen_; }
 	void closeWindow();
 
-	protected:
+protected:
 	bool isReadyToClose();
 	bool promptToClose();
 	void SaveDockState();
