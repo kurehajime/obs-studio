@@ -243,6 +243,7 @@ private:
 	bool loaded = false;
 	bool isClosing_ = false;
 	bool isClosePromptOpen_ = false;
+	bool dockStateSavedOnClose_ = false;
 	bool handledShutdown = false;
 
 	// TODO: Remove, orphaned variable
@@ -316,9 +317,10 @@ public:
 	inline bool isClosePromptOpen() { return isClosePromptOpen_; }
 	void closeWindow();
 
-protected:
+	protected:
 	bool isReadyToClose();
 	bool promptToClose();
+	void SaveDockState();
 
 	virtual void closeEvent(QCloseEvent *event) override;
 	virtual bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;

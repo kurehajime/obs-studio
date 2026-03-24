@@ -1385,6 +1385,11 @@ void OBSBasic::OnFirstLoad()
 		on_actionViewCurrentLog_triggered();
 }
 
+void OBSBasic::SaveDockState()
+{
+	config_set_string(App()->GetUserConfig(), "BasicWindow", "DockState", saveState().toBase64().constData());
+}
+
 OBSBasic::~OBSBasic()
 {
 	if (!isClosing()) {
@@ -1709,6 +1714,10 @@ void OBSBasic::closeEvent(QCloseEvent *event)
 			bool shouldClose = promptToClose();
 
 			if (shouldClose) {
+#ifdef __APPLE__
+				SaveDockState();
+				dockStateSavedOnClose_ = true;
+#endif
 				closeWindow();
 			}
 		}
@@ -1716,10 +1725,19 @@ void OBSBasic::closeEvent(QCloseEvent *event)
 		return;
 	}
 
+#ifdef __APPLE__
+	QByteArray dockState = saveState().toBase64();
+#endif
+
 	QWidget::closeEvent(event);
 	if (!event->isAccepted()) {
 		return;
 	}
+
+#ifdef __APPLE__
+	config_set_string(App()->GetUserConfig(), "BasicWindow", "DockState", dockState.constData());
+	dockStateSavedOnClose_ = true;
+#endif
 
 	closeWindow();
 }
@@ -1852,7 +1870,8 @@ void OBSBasic::saveAll()
 	Auth::Save();
 	SaveProjectNow();
 
-	config_set_string(App()->GetUserConfig(), "BasicWindow", "DockState", saveState().toBase64().constData());
+	if (!dockStateSavedOnClose_)
+		SaveDockState();
 
 #ifdef BROWSER_AVAILABLE
 	if (cef) {
@@ -1932,6 +1951,13 @@ void OBSBasic::closeWindow()
 	if (isClosing()) {
 		return;
 	}
+
+#ifdef __APPLE__
+	if (!dockStateSavedOnClose_) {
+		SaveDockState();
+		dockStateSavedOnClose_ = true;
+	}
+#endif
 
 	blog(LOG_INFO, SHUTDOWN_SEPARATOR);
 
